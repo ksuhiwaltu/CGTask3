@@ -118,4 +118,31 @@ public class TriangulatorTest {
 
         assertEquals(2, model.polygons.size());
     }
+
+    @Test
+    public void triangulateTriangle() {
+
+        Polygon polygon = new Polygon(
+                new ArrayList<>(List.of(2, 5, 7)),
+                new ArrayList<>(List.of(10, 14, 18)),
+                new ArrayList<>(List.of(20, 21, 23))
+        );
+
+        Model model = new Model();
+        model.polygons.add(polygon);
+
+        Triangulator triangulator = new Triangulator();
+        TriangulatedModel result = triangulator.triangulate(model);
+
+        assertEquals(1, result.getPolygons().size());
+
+        assertEquals(List.of(2, 5, 7),
+                result.getPolygons().get(0).getVertexIndices());
+
+        assertEquals(List.of(10, 14, 18),
+                result.getPolygons().get(0).getTextureVertexIndices());
+
+        assertEquals(List.of(20, 21, 23),
+                result.getPolygons().get(0).getNormalIndices());
+    }
 }
