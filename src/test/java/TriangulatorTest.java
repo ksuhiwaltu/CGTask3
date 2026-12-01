@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TriangulatorTest {
 
@@ -122,11 +123,7 @@ public class TriangulatorTest {
     @Test
     public void triangulateTriangle() {
 
-        Polygon polygon = new Polygon(
-                new ArrayList<>(List.of(2, 5, 7)),
-                new ArrayList<>(List.of(10, 14, 18)),
-                new ArrayList<>(List.of(20, 21, 23))
-        );
+        Polygon polygon = new Polygon(new ArrayList<>(List.of(2, 5, 7)), new ArrayList<>(List.of(10, 14, 18)), new ArrayList<>(List.of(20, 21, 23)));
 
         Model model = new Model();
         model.polygons.add(polygon);
@@ -144,5 +141,101 @@ public class TriangulatorTest {
 
         assertEquals(List.of(20, 21, 23),
                 result.getPolygons().get(0).getNormalIndices());
+    }
+
+    @Test
+    public void triangulateEmptyModel() {
+
+        Model model = new Model();
+
+        Triangulator triangulator = new Triangulator();
+        TriangulatedModel result = triangulator.triangulate(model);
+
+        assertEquals(0, result.getPolygons().size());
+    }
+
+    @Test
+    public void triangulateInvalidPolygon() {
+
+        Polygon polygon = new Polygon(new ArrayList<>(List.of(0, 1)), new ArrayList<>(List.of(0, 1)), new ArrayList<>(List.of(0, 1)));
+
+        Model model = new Model();
+        model.polygons.add(polygon);
+
+        Triangulator triangulator = new Triangulator();
+
+        assertThrows(IllegalArgumentException.class, () -> triangulator.triangulate(model));
+    }
+
+    @Test
+    public void triangulateWithoutTextureVertices() {
+
+        Polygon polygon = new Polygon(new ArrayList<>(List.of(0, 1, 2, 3)), new ArrayList<>(), new ArrayList<>(List.of(20, 21, 22, 23)));
+
+        Model model = new Model();
+        model.polygons.add(polygon);
+
+        Triangulator triangulator = new Triangulator();
+        TriangulatedModel result = triangulator.triangulate(model);
+
+        assertEquals(2, result.getPolygons().size());
+
+        assertEquals(List.of(0, 1, 2), result.getPolygons().get(0).getVertexIndices());
+        assertEquals(List.of(0, 2, 3), result.getPolygons().get(1).getVertexIndices());
+
+        assertEquals(List.of(), result.getPolygons().get(0).getTextureVertexIndices());
+        assertEquals(List.of(), result.getPolygons().get(1).getTextureVertexIndices());
+
+        assertEquals(List.of(20, 21, 22), result.getPolygons().get(0).getNormalIndices());
+        assertEquals(List.of(20, 22, 23), result.getPolygons().get(1).getNormalIndices());
+    }
+
+    @Test
+    public void triangulateWithoutNormals() {
+
+        Polygon polygon = new Polygon(new ArrayList<>(List.of(0, 1, 2, 3)), new ArrayList<>(List.of(10, 11, 12, 13)), new ArrayList<>());
+
+        Model model = new Model();
+        model.polygons.add(polygon);
+
+        Triangulator triangulator = new Triangulator();
+        TriangulatedModel result = triangulator.triangulate(model);
+
+        assertEquals(2, result.getPolygons().size());
+
+        assertEquals(List.of(0, 1, 2), result.getPolygons().get(0).getVertexIndices());
+        assertEquals(List.of(0, 2, 3), result.getPolygons().get(1).getVertexIndices());
+
+        assertEquals(List.of(10, 11, 12), result.getPolygons().get(0).getTextureVertexIndices());
+        assertEquals(List.of(10, 12, 13), result.getPolygons().get(1).getTextureVertexIndices());
+
+        assertEquals(List.of(), result.getPolygons().get(0).getNormalIndices());
+        assertEquals(List.of(), result.getPolygons().get(1).getNormalIndices());
+    }
+
+    @Test
+    public void triangulateInvalidTextureIndices() {
+
+        Polygon polygon = new Polygon(new ArrayList<>(List.of(0, 1, 2, 3)), new ArrayList<>(List.of(10, 11)), new ArrayList<>(List.of(20, 21, 22, 23)));
+
+        Model model = new Model();
+        model.polygons.add(polygon);
+
+        Triangulator triangulator = new Triangulator();
+
+        assertThrows(IllegalArgumentException.class, () -> triangulator.triangulate(model));
+    }
+
+    @Test
+    public void triangulateInvalidNormalIndices() {
+
+        Polygon polygon = new Polygon(new ArrayList<>(List.of(0, 1, 2, 3)), new ArrayList<>(List.of(10, 11, 12, 13)), new ArrayList<>(List.of(20, 21)));
+
+        Model model = new Model();
+        model.polygons.add(polygon);
+
+        Triangulator triangulator = new Triangulator();
+
+        assertThrows(IllegalArgumentException.class, () -> triangulator.triangulate(model));
     }
 }
