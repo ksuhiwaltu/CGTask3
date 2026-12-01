@@ -238,4 +238,27 @@ public class TriangulatorTest {
 
         assertThrows(IllegalArgumentException.class, () -> triangulator.triangulate(model));
     }
+
+    @Test
+    public void triangulateWithoutTextureVerticesAndNormals() {
+
+        Polygon polygon = new Polygon(new ArrayList<>(List.of(0, 1, 2, 3)), new ArrayList<>(), new ArrayList<>());
+
+        Model model = new Model();
+        model.polygons.add(polygon);
+
+        Triangulator triangulator = new Triangulator();
+        TriangulatedModel result = triangulator.triangulate(model);
+
+        assertEquals(2, result.getPolygons().size());
+
+        assertEquals(List.of(0, 1, 2), result.getPolygons().get(0).getVertexIndices());
+        assertEquals(List.of(0, 2, 3), result.getPolygons().get(1).getVertexIndices());
+
+        assertEquals(List.of(), result.getPolygons().get(0).getTextureVertexIndices());
+        assertEquals(List.of(), result.getPolygons().get(1).getTextureVertexIndices());
+
+        assertEquals(List.of(), result.getPolygons().get(0).getNormalIndices());
+        assertEquals(List.of(), result.getPolygons().get(1).getNormalIndices());
+    }
 }
