@@ -3,19 +3,16 @@ package model;
 import math.Vector2f;
 import math.Vector3f;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class TriangulatedModel {
-    private final List<Vector3f> vertices;
-    private final List<Vector2f> textureVertices;
-    private final List<Vector3f> normals;
-    private final List<Polygon> polygons;
+public class TriangulatedModel extends Model {
 
     public TriangulatedModel(List<Vector3f> vertices, List<Vector2f> textureVertices, List<Vector3f> normals, List<Polygon> polygons ) {
-        this.vertices = List.copyOf(vertices);
-        this.textureVertices = List.copyOf(textureVertices);
-        this.normals = List.copyOf(normals);
-        this.polygons = List.copyOf(polygons);
+        this.vertices = new ArrayList<>(vertices);
+        this.textureVertices = new ArrayList<>(textureVertices);
+        this.normals = new ArrayList<>(normals);
+        this.polygons = new ArrayList<>(polygons);
     }
 
     public List<Vector3f> getVertices() {
