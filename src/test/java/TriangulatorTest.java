@@ -75,4 +75,47 @@ public class TriangulatorTest {
         assertEquals(List.of(0, 2, 3), result.getPolygons().get(1).getNormalIndices());
         assertEquals(List.of(0, 3, 4), result.getPolygons().get(2).getNormalIndices());
     }
+
+    @Test
+    public void triangulateMultiplePolygons() {
+
+        Polygon quadrilateral = new Polygon(new ArrayList<>(List.of(0, 1, 2, 3)), new ArrayList<>(List.of(10, 11, 12, 13)), new ArrayList<>(List.of(20, 21, 22, 23)));
+
+        Polygon pentagon = new Polygon(new ArrayList<>(List.of(4, 5, 6, 7, 8)), new ArrayList<>(List.of(14, 15, 16, 17, 18)), new ArrayList<>(List.of(24, 25, 26, 27, 28)));
+
+        Model model = new Model();
+        model.polygons.add(quadrilateral);
+        model.polygons.add(pentagon);
+
+        Triangulator triangulator = new Triangulator();
+        TriangulatedModel result = triangulator.triangulate(model);
+
+        assertEquals(5, result.getPolygons().size());
+
+        for (Polygon triangle : result.getPolygons()) {
+            assertEquals(3, triangle.getVertexIndices().size());
+            assertEquals(3, triangle.getTextureVertexIndices().size());
+            assertEquals(3, triangle.getNormalIndices().size());
+        }
+
+        assertEquals(List.of(0, 1, 2), result.getPolygons().get(0).getVertexIndices());
+        assertEquals(List.of(0, 2, 3), result.getPolygons().get(1).getVertexIndices());
+        assertEquals(List.of(4, 5, 6), result.getPolygons().get(2).getVertexIndices());
+        assertEquals(List.of(4, 6, 7), result.getPolygons().get(3).getVertexIndices());
+        assertEquals(List.of(4, 7, 8), result.getPolygons().get(4).getVertexIndices());
+
+        assertEquals(List.of(10, 11, 12), result.getPolygons().get(0).getTextureVertexIndices());
+        assertEquals(List.of(10, 12, 13), result.getPolygons().get(1).getTextureVertexIndices());
+        assertEquals(List.of(14, 15, 16), result.getPolygons().get(2).getTextureVertexIndices());
+        assertEquals(List.of(14, 16, 17), result.getPolygons().get(3).getTextureVertexIndices());
+        assertEquals(List.of(14, 17, 18), result.getPolygons().get(4).getTextureVertexIndices());
+
+        assertEquals(List.of(20, 21, 22), result.getPolygons().get(0).getNormalIndices());
+        assertEquals(List.of(20, 22, 23), result.getPolygons().get(1).getNormalIndices());
+        assertEquals(List.of(24, 25, 26), result.getPolygons().get(2).getNormalIndices());
+        assertEquals(List.of(24, 26, 27), result.getPolygons().get(3).getNormalIndices());
+        assertEquals(List.of(24, 27, 28), result.getPolygons().get(4).getNormalIndices());
+
+        assertEquals(2, model.polygons.size());
+    }
 }
