@@ -1,6 +1,7 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Polygon {
 
@@ -13,6 +14,12 @@ public class Polygon {
         vertexIndices = new ArrayList<Integer>();
         textureVertexIndices = new ArrayList<Integer>();
         normalIndices = new ArrayList<Integer>();
+    }
+
+    public Polygon(ArrayList<Integer> vertexIndices, ArrayList<Integer> textureVertexIndices, ArrayList<Integer> normalIndices) {
+        this.vertexIndices = new ArrayList<>(vertexIndices);
+        this.textureVertexIndices = new ArrayList<>(textureVertexIndices);
+        this.normalIndices = new ArrayList<>(normalIndices);
     }
 
     public void setVertexIndices(ArrayList<Integer> vertexIndices) {
